@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/bsd-markets"
+  to = "/.netlify/functions/bsd-markets"
+  status = 200
