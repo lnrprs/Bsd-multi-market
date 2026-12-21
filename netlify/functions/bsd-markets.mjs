@@ -1,3 +1,4 @@
+
 const BASE = "https://sports.bzzoiro.com/api/v2/";
 
 export default async (request) => {
@@ -22,19 +23,20 @@ export default async (request) => {
   const id = params.get("id");
 
   let endpoint;
+  const validId = id && /^\d{1,12}$/.test(id);
 
   if (mode === "live") {
     endpoint = "events/live/";
-  } else if (
-    mode === "prediction" &&
-    id && /^\d{1,12}$/.test(id)
-  ) {
+
+  } else if (mode === "prediction" && validId) {
     endpoint = `events/${id}/prediction/`;
-  } else if (
-    mode === "odds" &&
-    id && /^\d{1,12}$/.test(id)
-  ) {
+
+  } else if (mode === "odds" && validId) {
     endpoint = `events/${id}/odds/`;
+
+  } else if (mode === "live_odds" && validId) {
+    endpoint = `odds/?event_id=${id}&is_live=true`;
+
   } else {
     return Response.json(
       { detail: "Invalid request" },
