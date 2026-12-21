@@ -1,209 +1,162 @@
 
 const BASE = "https://sports.bzzoiro.com/api/v2/";
 
-const MAX_PAGES = 40;
-const PAGE_SIZE = 50;
-
-async function bsdFetch(endpoint, token) {
-  return fetch(BASE + endpoint, {
-    headers: {
-      Authorization: `Token ${token}`,
-      Accept: "application/json"
-    },
-    signal: AbortSignal.timeout(8000)
-  });
-}
-
-function json(data, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: {
-      "Cache-Control": "no-store"
-    }
-  });
-}
-
 export default async (request) => {
+  const token = process.env.BSD_API_TOKEN;
+
+  const json = (data, status = 200) =>
+    Response.json(data, {
+      status,
+      headers: { "Cache-Control": "no-store" }
+    });
+
   if (request.method !== "GET") {
     return json({ detail: "Method not allowed" }, 405);
   }
 
-  const token = process.env.BSD_API_TOKEN;
-
   if (!token) {
-    return json({
-      detail: "BSD_API_TOKEN not configured"
-    }, 500);
+    return json({ detail: "BSD_API_TOKEN missing" }, 500);
   }
 
-  const params = new URL(request.url).searchParams;
-  const mode = params.get("mode") || "live";
-  const id = params.get("id");
-  const validId = id && /^\d{1,12}$/.test(id);
+  const url = new URL(request.url);
+  const mode = url.searchParams.get("mode") || "live";
+  const id = url.searchParams.get("id");
+  const validId = /^\d{1,12}$/.test(id || "");
 
-  let endpoint;
+  const signal = AbortSignal.timeout(20000);
+
+  async function getBSD(endpoint) {
+    return fetch(BASE + endpoint, {
+      headers: {
+        Authorization: `Token ${token}`,
+        Accept: "application/json"
+      },
+      signal
+    });
+  }
 
   try {
+    let endpoint;
+
     if (mode === "live") {
       endpoint = "events/live/";
-
     } else if (mode === "prediction" && validId) {
       endpoint = `events/${id}/prediction/`;
-
     } else if (mode === "odds" && validId) {
       endpoint = `events/${id}/odds/`;
-
     } else if (mode === "live_odds" && validId) {
       endpoint = `odds/?event_id=${id}&is_live=true`;
-
+    } else if (mode === "stats" && validId) {
+      endpoint = `events/${id}/stats/`;
+    } else if (mode === "incidents" && validId) {
+      endpoint = `events/${id}/incidents/`;
     } else if (mode === "all_live_odds" && validId) {
-
       const results = [];
-      let count = null;
+      const visited = new Set();
+
+      let next =
+        `odds/?event_id=${id}&is_live=true&limit=100`;
+
       let pages = 0;
-      let complete = false;
-      let warning = null;
-      let offset = 0;
+      let total = null;
+      let error = null;
 
-      const started = Date.now();
-
-      while (pages < MAX_PAGES) {
-
-        if (Date.now() - started > 18000) {
-          warning = "Time limit reached";
+      while (next && pages < 40) {
+        if (visited.has(next)) {
+          error = "Repeated pagination URL";
           break;
         }
 
-        const path =
-          `odds/?event_id=${id}` +
-          `&is_live=true` +
-          `&limit=${PAGE_SIZE}` +
-          `&offset=${offset}`;
+        visited.add(next);
 
-        const response = await bsdFetch(path, token);
+        try {
+          const response = await getBSD(next);
 
-        if (!response.ok) {
-          if (pages === 0) {
-            return new Response(await response.text(), {
-              status: response.status,
-              headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "no-store"
-              }
-            });
+          if (!response.ok) {
+            error = `BSD HTTP ${response.status}`;
+            break;
           }
 
-          warning = `BSD HTTP ${response.status}`;
+          const data = await response.json();
+
+          if (!Array.isArray(data.results)) {
+            error = "Invalid BSD odds response";
+            break;
+          }
+
+          total = data.count ?? total;
+          results.push(...data.results);
+          pages++;
+
+          if (data.next) {
+            const nextUrl = new URL(data.next, BASE);
+            const baseUrl = new URL(BASE);
+
+            if (
+              nextUrl.origin !== baseUrl.origin ||
+              nextUrl.pathname !== "/api/v2/odds/" ||
+              nextUrl.searchParams.get("event_id") !== id ||
+              nextUrl.searchParams.get("is_live") !== "true"
+            ) {
+              error = "Invalid pagination URL";
+              break;
+            }
+
+            next = nextUrl.pathname.replace(
+              "/api/v2/", ""
+            ) + nextUrl.search;
+          } else {
+            next = null;
+          }
+        } catch {
+          error = "BSD pagination interrupted";
           break;
         }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data.results)) {
-          warning = "Invalid BSD results";
-          break;
-        }
-
-        if (count === null) {
-          count = data.count ?? null;
-        }
-
-        results.push(...data.results);
-        pages++;
-
-        if (!data.next) {
-          complete = true;
-          break;
-        }
-
-        if (!data.results.length) {
-          warning = "Empty page";
-          break;
-        }
-
-        offset += data.results.length;
       }
-
-      const unique = [
-        ...new Map(
-          results.map((item, i) => [
-            item.id ?? `row-${i}`, item
-          ])
-        ).values()
-      ];
 
       const markets = {};
-      const bookmakers = new Set();
 
-      for (const item of unique) {
-        const market = item.market || "unknown";
-
-        if (!markets[market]) {
-          markets[market] = {
-            count: 0,
-            lines: new Set(),
-            outcomes: new Set()
-          };
-        }
-
-        markets[market].count++;
-
-        if (item.line != null) {
-          markets[market].lines.add(item.line);
-        }
-
-        if (item.outcome != null) {
-          markets[market].outcomes.add(item.outcome);
-        }
-
-        if (item.bookmaker_name) {
-          bookmakers.add(item.bookmaker_name);
-        }
+      for (const item of results) {
+        const key = item.market || "unknown";
+        markets[key] = (markets[key] || 0) + 1;
       }
 
-      const marketSummary = Object.fromEntries(
-        Object.entries(markets).map(([key, value]) => [
-          key,
-          {
-            count: value.count,
-            lines: [...value.lines],
-            outcomes: [...value.outcomes]
-          }
-        ])
-      );
+      const complete =
+        !next &&
+        !error &&
+        (total === null || results.length === total);
 
-      const summary = {
-        event_id: Number(id),
-        source: "BSD API",
-        expected_count: count,
-        received_count: unique.length,
-        pages_loaded: pages,
-        complete:
-          complete &&
-          (count === null || unique.length === count),
-        warning,
-        market_types: Object.keys(markets),
-        markets: marketSummary,
-        bookmakers: [...bookmakers],
-        fetched_at: new Date().toISOString()
-      };
-
-      if (params.get("summary") === "true") {
-        return json(summary);
-      }
+      const summary =
+        url.searchParams.get("summary") === "true";
 
       return json({
-        ...summary,
-        results: unique
-      });
-
+        event_id: Number(id),
+        source: "BSD",
+        is_live: true,
+        count: total,
+        received: results.length,
+        pages,
+        complete,
+        error,
+        markets,
+        ...(summary ? {} : { results })
+      }, pages === 0 ? 502 : 200);
     } else {
       return json({
-        detail: "Invalid request"
+        detail: "Invalid request",
+        supported_modes: [
+          "live",
+          "prediction",
+          "odds",
+          "live_odds",
+          "all_live_odds",
+          "stats",
+          "incidents"
+        ]
       }, 400);
     }
 
-    const response = await bsdFetch(endpoint, token);
+    const response = await getBSD(endpoint);
 
     return new Response(await response.text(), {
       status: response.status,
