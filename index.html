@@ -1,0 +1,251 @@
+ <!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSD Multi Market — Beta 1.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d10;color:#f4f6f8;font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+header{background:#101318;padding:20px;border-bottom:1px solid #303946}
+header strong{font-size:21px}
+small,.note{color:#9ca8b5}
+main{max-width:850px;margin:auto;padding:14px}
+.card,.match{background:#151920;border:1px solid #303946;border-radius:14px;padding:15px;margin-bottom:12px}
+.row{display:flex;gap:8px}
+button{flex:1;background:#166534;color:white;border:0;border-radius:10px;padding:14px;cursor:pointer;font-weight:bold}
+button.secondary{background:#303946}
+.market{background:#1d242e;padding:12px;border-radius:10px;margin-top:12px}
+h3{color:#4ade80;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prob{background:#101318;padding:14px;border-radius:8px;text-align:center;overflow-wrap:anywhere}
+.prob strong{display:block;font-size:23px;margin-bottom:5px}
+.green{color:#4ade80}
+.amber{color:#fbbf24}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto}
+summary{cursor:pointer;color:#4ade80;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<strong>BSD / MULTI MARKET</strong>
+<span class="green"> BETA 1.0</span>
+<p class="note">Official BSD API · Over/Under · Asian Handicap · BTTS</p>
+</header>
+<main>
+<section class="card">
+<div class="row">
+<button id="start">Canlı matçları yüklə</button>
+<button id="stop" class="secondary">Dayandır</button>
+</div>
+<p id="status" class="note">Bağlantıya hazırdır.</p>
+<small>Avtomatik yenilənmə: 30 saniyə</small>
+</section>
+<div id="matches"></div>
+<section class="card">
+<details>
+<summary>BSD Live — Raw JSON</summary>
+<pre id="raw"></pre>
+</details>
+</section>
+</main>
+<script>
+"use strict";
+
+const API = "/api/bsd-markets";
+const el = id => document.getElementById(id);
+let timer = null;
+let active = false;
+let busy = false;
+let generation = 0;
+
+const esc = v => String(v ?? "—").replace(
+ /[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]
+);
+
+function pct(v){
+ return typeof v==="number" &&
+ Number.isFinite(v) && v>=0 && v<=1
+ ? (v*100).toFixed(2)+"%" : "—";
+}
+
+async function get(mode,id){
+ const q=new URLSearchParams({mode});
+ if(id!=null)q.set("id",id);
+ const r=await fetch(API+"?"+q,{
+  cache:"no-store"
+ });
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ const data=await r.json();
+ if(data.error)throw new Error("BSD API error");
+ return data;
+}
+
+function market(name,obj){
+ if(!obj || typeof obj!=="object"){
+  return `<div class="market">
+  <h3>${esc(name)}</h3>
+  <p class="note">BSD məlumatı mövcud deyil.</p>
+  </div>`;
+ }
+
+ const labels={
+  prob_over_05:"Over 0.5",
+  prob_under_05:"Under 0.5",
+  prob_over_15:"Over 1.5",
+  prob_under_15:"Under 1.5",
+  prob_over_25:"Over 2.5",
+  prob_under_25:"Under 2.5",
+  prob_over_35:"Over 3.5",
+  prob_under_35:"Under 3.5",
+  prob_over_45:"Over 4.5",
+  prob_under_45:"Under 4.5",
+  prob_yes:"YES",
+  prob_no:"NO",
+  prob_home:"HOME",
+  prob_away:"AWAY",
+  prob_push:"PUSH"
+ };
+
+ const probs=obj.probabilities || obj;
+
+ const cells=Object.entries(probs)
+ .filter(([k,v])=>
+ (k.startsWith("prob_") ||
+ ["home","away","yes","no","over","under","push"].includes(k))
+ && typeof v==="number"
+ && v>=0 && v<=1)
+ .map(([k,v])=>`
+ <div class="prob">
+ <strong>${pct(v)}</strong>
+ <small>${esc(labels[k]||k)}</small>
+ </div>`).join("");
+
+ const call=obj.is_call===true?"TRUE":
+ obj.is_call===false?"FALSE":"—";
+
+ return `<div class="market">
+ <h3>${esc(name)}</h3>
+ <p class="${call==="TRUE"?"green":"amber"}">
+ BSD CALL: ${call}</p>
+ ${obj.line!=null?
+ `<p>Line: ${esc(obj.line)}</p>`:""}
+ <div class="grid">${cells}</div>
+ ${!cells?'<p class="note">Faiz sahəsi mövcud deyil.</p>':""}
+ <p class="note">Confidence: ${pct(obj.confidence)}</p>
+ <details>
+ <summary>BSD Market JSON</summary>
+ <pre>${esc(JSON.stringify(obj,null,2))}</pre>
+ </details></div>`;
+}
+
+async function loadMatch(event){
+ const id=event.id ?? event.event_id;
+ const [p,o]=await Promise.allSettled([
+ get("prediction",id),
+ get("odds",id)
+ ]);
+
+ const prediction=p.status==="fulfilled"?p.value:null;
+ const odds=o.status==="fulfilled"?o.value:null;
+
+ const root=prediction?.data || prediction || {};
+ const m=root.markets || root.predictions || {};
+
+ return `<article class="match">
+ <h2>${esc(event.home_team?.name ??
+ event.home_team)} — ${esc(event.away_team?.name ??
+ event.away_team)}</h2>
+ <p class="note">
+ ${esc(event.league_name ?? event.league?.name)}
+ · ${esc(event.minute)}′
+ · ${esc(event.status)}
+ </p>
+ <p>Matç ID: ${esc(id)}</p>
+ <p class="note">Prediction vaxtı: ${
+ esc(root.generated_at ?? root.updated_at)
+ }</p>
+ ${p.status==="rejected"?
+ `<p class="amber">Prediction: ${esc(p.reason.message)}</p>`:""}
+ ${market("OVER / UNDER",m.over_under)}
+ ${market("ASIAN HANDICAP",m.asian_handicap)}
+ ${market("BTTS",m.btts)}
+ <details>
+ <summary>Full BSD Prediction JSON</summary>
+ <pre>${esc(JSON.stringify(prediction,null,2))}</pre>
+ </details>
+ <details>
+ <summary>BSD Odds JSON</summary>
+ <pre>${esc(JSON.stringify(odds,null,2))}</pre>
+ ${o.status==="rejected"?esc(o.reason.message):""}
+ </details>
+ </article>`;
+}
+
+async function refresh(){
+ if(!active || busy)return;
+ busy=true;
+ const run=generation;
+ try{
+  el("status").textContent="BSD məlumatları yüklənir...";
+  const data=await get("live");
+  if(!active || run!==generation)return;
+  el("raw").textContent=JSON.stringify(data,null,2);
+
+  const rows=Array.isArray(data)?data:
+  data.events ?? data.results;
+
+  if(!Array.isArray(rows)){
+   throw new Error("Naməlum BSD cavab formatı");
+  }
+
+  if(!rows.length){
+   el("matches").textContent="BSD canlı matç qaytarmadı.";
+   el("status").textContent="Bağlantı uğurludur · 0 matç";
+   return;
+  }
+
+  const html=[];
+  for(let i=0;i<rows.length;i+=3){
+   if(!active || run!==generation)return;
+   const batch=await Promise.all(
+    rows.slice(i,i+3).map(loadMatch)
+   );
+   html.push(...batch);
+  }
+
+  if(!active || run!==generation)return;
+  el("matches").innerHTML=html.join("");
+  el("status").textContent=
+  "BSD · "+rows.length+" matç · "+
+  new Date().toLocaleTimeString();
+
+ }catch(e){
+  if(active && run===generation){
+   el("status").textContent="BSD API xətası: "+e.message;
+  }
+ }finally{
+  busy=false;
+ }
+}
+
+el("start").onclick=()=>{
+ clearInterval(timer);
+ active=true;
+ generation++;
+ refresh();
+ timer=setInterval(refresh,30000);
+};
+
+el("stop").onclick=()=>{
+ active=false;
+ generation++;
+ clearInterval(timer);
+ el("status").textContent="Yenilənmə dayandırıldı.";
+};
+</script>
+</body>
+</html>
