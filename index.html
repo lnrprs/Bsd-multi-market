@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="az">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BSD Multi Market — Beta 1.1</title>
+<title>BSD Multi Market — Beta 1.2</title>
 
 <style>
 :root {
@@ -18,35 +19,35 @@
   --muted: #9ca8b5;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   background: var(--bg);
-  color: #f4f6f8;
-  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
 }
 
 header {
-  padding: 24px 18px;
-  background: #12161b;
+  padding: 24px;
+  background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
 
-header h1 {
-  font-size: 24px;
-  margin: 0 0 12px;
-}
+h1 { margin: 0 0 12px; font-size: 25px; }
+h2 { font-size: 21px; }
+h3 { color: var(--green); margin: 0 0 16px; }
+p { line-height: 1.6; }
 
 .version {
   color: var(--green);
-  font-size: 17px;
+  font-size: 18px;
 }
 
+.muted { color: var(--muted); }
+
 main {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: auto;
   padding: 16px;
 }
@@ -55,8 +56,54 @@ main {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 18px;
+  padding: 20px;
   margin-bottom: 16px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 16px;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#start { background: #166534; }
+#stop { background: #303946; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.stat {
+  background: var(--bg);
+  padding: 16px 8px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+.score {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--green);
+  margin: 12px 0;
 }
 
 .market {
@@ -66,169 +113,61 @@ main {
   margin-top: 14px;
 }
 
-.market h3 {
-  color: var(--green);
-  margin: 0 0 16px;
-}
-
-h2 {
-  font-size: 21px;
-  margin-top: 0;
-}
-
-.muted {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.buttons {
-  display: flex;
-  gap: 10px;
-}
-
-button {
-  flex: 1;
-  border: 0;
-  border-radius: 10px;
-  padding: 15px;
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  background: #166534;
-}
-
-button.stop {
-  background: #303946;
-}
-
-.grid {
+.market-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.grid.two {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.cell {
-  background: #12171d;
-  border-radius: 10px;
-  padding: 14px 8px;
-  text-align: center;
-}
-
-.cell strong {
-  display: block;
-  font-size: 25px;
-  margin-top: 8px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
 }
 
 .line {
-  padding: 14px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
 
-.line:last-child {
-  border-bottom: 0;
-}
+.line:last-child { border-bottom: 0; }
 
 .row {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 8px;
 }
 
-.value {
-  font-size: 21px;
-  font-weight: bold;
-}
-
 .bar {
-  height: 9px;
-  background: #374151;
-  border-radius: 10px;
+  height: 7px;
+  background: #303946;
+  border-radius: 8px;
   overflow: hidden;
-  margin: 10px 0;
+  margin-bottom: 8px;
 }
 
 .fill {
   height: 100%;
-  background: #22c55e;
-  border-radius: 10px;
-  transition: width .3s;
-}
-
-.true {
-  color: var(--green);
-  font-weight: bold;
-}
-
-.false {
-  color: var(--red);
-  font-weight: bold;
-}
-
-.unknown {
-  color: var(--yellow);
-}
-
-.signal {
-  display: inline-block;
-  background: #12171d;
-  padding: 7px 10px;
+  background: var(--green);
   border-radius: 8px;
-  font-size: 13px;
 }
 
-details {
-  margin-top: 16px;
-}
+.true { color: var(--green); font-weight: bold; }
+.false { color: var(--red); font-weight: bold; }
+.unknown { color: var(--yellow); }
 
-summary {
-  color: var(--green);
-  cursor: pointer;
-}
+details { margin-top: 14px; }
+summary { cursor: pointer; color: var(--green); }
 
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: #0b0e12;
-  padding: 12px;
-  border-radius: 10px;
   font-size: 12px;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
 }
 
-.score {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--green);
-  margin: 10px 0;
-}
-
-@media(max-width:600px) {
-  main {
-    padding: 10px;
-  }
-
-  .card {
-    padding: 13px;
-  }
-
-  .cell strong {
-    font-size: 21px;
-  }
-
-  header h1 {
-    font-size: 20px;
-  }
-
-  .row {
-    flex-wrap: wrap;
-  }
+@media(max-width:650px) {
+  .market-grid { grid-template-columns: 1fr; }
+  main { padding: 10px; }
+  .card { padding: 14px; }
+  h1 { font-size: 21px; }
 }
 </style>
 </head>
@@ -236,168 +175,161 @@ pre {
 <body>
 
 <header>
-  <h1>
-    BSD / MULTI MARKET
-    <span class="version">BETA 1.1</span>
+  <h1>BSD / MULTI MARKET
+    <span class="version">BETA 1.2</span>
   </h1>
-
   <div class="muted">
-    Official BSD API · Over/Under · BTTS ·
-    1X2 · Asian Handicap · Corners
+    Official BSD API · Over/Under · BTTS · 1X2 ·
+    Asian Handicap · Corners · Draw No Bet
   </div>
 </header>
 
 <main>
 
-  <section class="card">
+<section class="card">
+  <div class="buttons">
+    <button id="start">Canlı matçları yüklə</button>
+    <button id="stop">Dayandır</button>
+  </div>
 
-    <div class="buttons">
-      <button id="start">
-        Canlı matçları yüklə
-      </button>
+  <p id="status" class="muted">Sistem hazırdır.</p>
+  <p class="muted">Avtomatik yenilənmə: 30 saniyə</p>
 
-      <button id="stop" class="stop">
-        Dayandır
-      </button>
+  <div class="stats">
+    <div class="stat">
+      Canlı matç
+      <strong id="liveCount">0</strong>
     </div>
-
-    <p id="status" class="muted">
-      BSD bağlantısı gözlənilir...
-    </p>
-
-    <p class="muted">
-      Avtomatik yenilənmə: 30 saniyə
-    </p>
-
-    <div class="grid">
-      <div class="cell">
-        Canlı matç
-        <strong id="total">0</strong>
-      </div>
-
-      <div class="cell">
-        Prediction
-        <strong id="loaded">0</strong>
-      </div>
-
-      <div class="cell">
-        BSD TRUE
-        <strong id="calls">0</strong>
-      </div>
+    <div class="stat">
+      Prediction
+      <strong id="predictionCount">0</strong>
     </div>
+    <div class="stat">
+      BSD TRUE
+      <strong id="trueCount">0</strong>
+    </div>
+  </div>
 
-    <p class="muted">
-      BSD faizləri API-dən göstərilir.
-      Under və BTTS NO faizləri tamamlayıcı
-      hesablamadır. Prediction məlumatının
-      canlı yenilənməsi ayrıca təsdiqlənməlidir.
-    </p>
+  <p class="muted">
+    BSD faizləri API-dən alınır.
+    Under və BTTS NO tamamlayıcı hesablamadır.
+    TRUE/FALSE BSD recommendations sahəsindən oxunur.
+    Prediction məlumatının canlı yenilənməsi təsdiqlənməyib.
+    TRUE avtomatik mərc göstərişi deyil.
+  </p>
+</section>
 
-  </section>
+<div id="matches"></div>
 
-  <div id="matches"></div>
-
-  <section class="card">
-    <details>
-      <summary>BSD Live — Raw JSON</summary>
-      <pre id="raw">—</pre>
-    </details>
-  </section>
+<section class="card">
+  <details>
+    <summary>BSD Live — Raw JSON</summary>
+    <pre id="raw">—</pre>
+  </details>
+</section>
 
 </main>
 
 <script>
-
 "use strict";
 
-const LIVE_API = "/api/bsd-next-goal";
-const MARKET_API = "/api/bsd-markets";
+const API = "/api/bsd-markets";
+
+const LIVE_API = API + "?mode=live";
+
+const MARKET_API = id =>
+  API + "?mode=prediction&id=" + encodeURIComponent(id);
 
 const el = id => document.getElementById(id);
 
 let timer = null;
 let active = false;
-let busy = false;
 let generation = 0;
+let busy = false;
 
 function esc(value) {
-  return String(value ?? "—")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return String(value ?? "—").replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
 }
 
-function number(value) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === "" ||
-    typeof value === "boolean"
-  ) {
-    return null;
-  }
-
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
-
-function probability(value) {
-  const n = number(value);
-
-  if (n === null || n < 0 || n > 100) {
-    return null;
-  }
-
-  return n;
+function valid(value) {
+  return typeof value === "number" &&
+    Number.isFinite(value);
 }
 
 function pct(value) {
-  const n = probability(value);
-
-  return n === null
-    ? "—"
-    : n.toFixed(1) + "%";
-}
-
-function confidence(value) {
-  const n = number(value);
-
-  if (n === null || n < 0 || n > 1) {
-    return "—";
-  }
-
-  return (n * 100).toFixed(2) + "%";
+  return valid(value) && value >= 0 && value <= 100
+    ? value.toFixed(2) + "%"
+    : "—";
 }
 
 function complement(value) {
-  const n = probability(value);
-  return n === null ? null : 100 - n;
+  return valid(value) && value >= 0 && value <= 100
+    ? 100 - value
+    : null;
 }
 
 function signal(value) {
   if (value === true) {
-    return `
-      <span class="signal true">
-        BSD: TRUE
-      </span>`;
+    return '<span class="true">BSD TRUE</span>';
   }
 
   if (value === false) {
-    return `
-      <span class="signal false">
-        BSD: FALSE
-      </span>`;
+    return '<span class="false">BSD FALSE</span>';
   }
 
-  return `
-    <span class="signal unknown">
-      BSD: MƏLUMAT YOXDUR
-    </span>`;
+  return '<span class="unknown">BSD —</span>';
 }
 
-function rawDetails(title, data) {
+function probability(label, value) {
+  const width = valid(value)
+    ? Math.max(0, Math.min(100, value))
+    : 0;
+
+  return `
+    <div class="row">
+      <span>${esc(label)}</span>
+      <strong>${pct(value)}</strong>
+    </div>
+    <div class="bar">
+      <div class="fill" style="width:${width}%"></div>
+    </div>
+  `;
+}
+
+function pair(label, over, recommendation) {
+  return `
+    <div class="line">
+      ${probability("Over " + label, over)}
+      ${probability("Under " + label + " (hesablanan)",
+        complement(over))}
+      ${signal(recommendation)}
+    </div>
+  `;
+}
+
+function market(title, content) {
+  return `
+    <section class="market">
+      <h3>${esc(title)}</h3>
+      ${content}
+    </section>
+  `;
+}
+
+function unavailable() {
+  return '<p class="muted">BSD məlumatı mövcud deyil.</p>';
+}
+
+function rawJSON(title, data) {
   return `
     <details>
       <summary>${esc(title)}</summary>
@@ -406,31 +338,7 @@ function rawDetails(title, data) {
   `;
 }
 
-function bar(value) {
-  const n = probability(value);
-
-  if (n === null) {
-    return "";
-  }
-
-  return `
-    <div class="bar">
-      <div class="fill" style="width:${n}%"></div>
-    </div>
-  `;
-}
-
-function cell(label, value) {
-  return `
-    <div class="cell">
-      <span class="muted">${esc(label)}</span>
-      <strong>${esc(value)}</strong>
-    </div>
-  `;
-}
-
-async function request(url) {
-
+async function getJSON(url) {
   const controller = new AbortController();
 
   const timeout = setTimeout(
@@ -439,14 +347,10 @@ async function request(url) {
   );
 
   try {
-
     const response = await fetch(url, {
-      method: "GET",
       cache: "no-store",
-      headers: {
-        "Accept": "application/json"
-      },
-      signal: controller.signal
+      signal: controller.signal,
+      headers: { "Accept": "application/json" }
     });
 
     const text = await response.text();
@@ -457,15 +361,15 @@ async function request(url) {
       data = JSON.parse(text);
     } catch {
       throw new Error(
-        "JSON cavabı alınmadı. HTTP " +
-        response.status
+        "JSON cavabı alınmadı. HTTP " + response.status
       );
     }
 
-    if (!response.ok || data?.error === true) {
+    if (!response.ok || data.error === true) {
       throw new Error(
-        "HTTP " + response.status + " — " +
-        (data?.detail || data?.message || "API xətası")
+        data.detail ||
+        data.message ||
+        "HTTP " + response.status
       );
     }
 
@@ -476,471 +380,163 @@ async function request(url) {
   }
 }
 
-function getRows(data) {
+function renderMatch(event, prediction, error) {
 
-  if (Array.isArray(data)) {
-    return data;
-  }
+  const home = event.home_team ?? "Home";
+  const away = event.away_team ?? "Away";
 
-  for (const key of ["events", "results", "data", "items"]) {
-    if (Array.isArray(data?.[key])) {
-      return data[key];
-    }
-  }
+  const homeScore = event.home_score ?? "—";
+  const awayScore = event.away_score ?? "—";
 
-  throw new Error(
-    "BSD canlı matç siyahısının formatı tanınmadı."
-  );
-}
+  const minute = event.current_minute ?? "—";
 
-function overLine(label, value, recommendation) {
-
-  return `
-    <div class="line">
-
-      <div class="row">
-        <strong>OVER ${label}</strong>
-        <span class="value">${pct(value)}</span>
-      </div>
-
-      ${bar(value)}
-
-      <div class="row">
-        <span class="muted">
-          UNDER ${label}: ${pct(complement(value))}
-          (hesablanmış)
-        </span>
-
-        ${signal(recommendation)}
-      </div>
-
-    </div>
-  `;
-}
-
-function overUnder(markets, recommendations) {
-
-  const ou = markets.over_under;
-
-  if (!ou) {
-    return `
-      <div class="market">
-        <h3>OVER / UNDER</h3>
-        <p class="muted">BSD məlumatı mövcud deyil.</p>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="market">
-
-      <h3>OVER / UNDER</h3>
-
-      ${overLine(
-        "1.5",
-        ou.prob_over_15,
-        recommendations.over_15
-      )}
-
-      ${overLine(
-        "2.5",
-        ou.prob_over_25,
-        recommendations.over_25
-      )}
-
-      ${overLine(
-        "3.5",
-        ou.prob_over_35,
-        recommendations.over_35
-      )}
-
-      ${rawDetails("BSD Market JSON", ou)}
-
-    </div>
-  `;
-}
-
-function bttsMarket(markets, recommendations) {
-
-  const btts = markets.btts;
-
-  if (!btts) {
-    return `
-      <div class="market">
-        <h3>BTTS</h3>
-        <p class="muted">BSD məlumatı mövcud deyil.</p>
-      </div>
-    `;
-  }
-
-  const officialNo = probability(btts.prob_no);
-  const no = officialNo ?? complement(btts.prob_yes);
-
-  return `
-    <div class="market">
-
-      <h3>BTTS — Hər iki komanda qol vuracaq</h3>
-
-      <div class="grid two">
-
-        ${cell("YES", pct(btts.prob_yes))}
-
-        ${cell(
-          officialNo === null
-            ? "NO (hesablanmış)"
-            : "NO",
-          pct(no)
-        )}
-
-      </div>
-
-      ${bar(btts.prob_yes)}
-
-      <div class="row">
-        <span>BSD YES Recommendation</span>
-        ${signal(recommendations.btts)}
-      </div>
-
-      ${rawDetails("BSD BTTS JSON", btts)}
-
-    </div>
-  `;
-}
-
-function resultMarket(markets, recommendations) {
-
-  const result = markets.match_result;
-
-  if (!result) {
-    return "";
-  }
-
-  const favoriteNames = {
-    H: "Ev sahibi",
-    D: "Heç-heçə",
-    A: "Qonaq"
-  };
-
-  return `
-    <div class="market">
-
-      <h3>1X2 — MATCH RESULT</h3>
-
-      <div class="grid">
-        ${cell("HOME", pct(result.prob_home))}
-        ${cell("DRAW", pct(result.prob_draw))}
-        ${cell("AWAY", pct(result.prob_away))}
-      </div>
-
-      <p class="muted">
-        BSD proqnozu:
-        ${esc(favoriteNames[result.predicted] ?? result.predicted)}
-      </p>
-
-      <div class="row">
-        <span>Favorite Recommendation</span>
-        ${signal(recommendations.bet_favorite)}
-      </div>
-
-      <div class="row">
-        <span>Winner Recommendation</span>
-        ${signal(recommendations.winner)}
-      </div>
-
-    </div>
-  `;
-}
-
-function asianMarket(markets) {
-
-  const asian = markets.asian_handicap;
-
-  return `
-    <div class="market">
-
-      <h3>ASIAN HANDICAP</h3>
-
-      ${asian == null
-        ? `<p class="muted">
-             BSD Prediction cavabında
-             Asian Handicap mövcud deyil.
-           </p>`
-        : rawDetails("BSD Asian Handicap JSON", asian)
-      }
-
-    </div>
-  `;
-}
-
-function drawNoBet(markets) {
-
-  const dnb = markets.draw_no_bet;
-
-  if (!dnb) {
-    return "";
-  }
-
-  return `
-    <div class="market">
-
-      <h3>DRAW NO BET</h3>
-
-      <div class="grid two">
-
-        ${cell("HOME", pct(dnb.prob_home))}
-
-        ${cell("AWAY", pct(dnb.prob_away))}
-
-      </div>
-
-      ${rawDetails("BSD DNB JSON", dnb)}
-
-    </div>
-  `;
-}
-
-function cornersMarket(markets) {
-
-  const corners = markets.corners;
-
-  if (!corners) {
-    return `
-      <div class="market">
-        <h3>CORNERS</h3>
-        <p class="muted">BSD məlumatı mövcud deyil.</p>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="market">
-
-      <h3>CORNERS — Künc zərbələri</h3>
-
-      ${overLine("8.5", corners.prob_over_85, undefined)}
-
-      ${overLine("9.5", corners.prob_over_95, undefined)}
-
-      ${overLine("10.5", corners.prob_over_105, undefined)}
-
-      ${rawDetails("BSD Corners JSON", corners)}
-
-    </div>
-  `;
-}
-
-function expectedGoals(markets) {
-
-  const xg = markets.expected_goals || {};
-
-  const home = number(xg.home);
-  const away = number(xg.away);
-
-  return `
-    <div class="market">
-
-      <h3>EXPECTED GOALS — PROQNOZ xG</h3>
-
-      <div class="grid">
-
-        ${cell(
-          "HOME xG",
-          home === null ? "—" : home.toFixed(2)
-        )}
-
-        ${cell(
-          "AWAY xG",
-          away === null ? "—" : away.toFixed(2)
-        )}
-
-        ${cell(
-          "TOTAL xG",
-          home === null || away === null
-            ? "—"
-            : (home + away).toFixed(2)
-        )}
-
-      </div>
-
-      <p class="muted">
-        TOTAL xG iki BSD dəyərinin cəmidir.
-        Bu göstəricilər canlı faktiki xG deyil.
-      </p>
-
-      <p>
-        Ən ehtimal olunan hesab:
-        <strong>
-          ${esc(markets.score?.most_likely)}
-        </strong>
-      </p>
-
-    </div>
-  `;
-}
-
-function matchHeader(item, prediction) {
-
-  const event = item.event || item;
-
-  const pEvent = prediction?.event || {};
-
-  const home =
-    event.home_team ??
-    pEvent.home_team ??
-    "Home";
-
-  const away =
-    event.away_team ??
-    pEvent.away_team ??
-    "Away";
-
-  const league =
-    event.league_name ??
-    pEvent.league_name ??
-    "—";
-
-  const minute =
-    item.minute ??
-    item.current_minute ??
-    event.current_minute ??
-    event.minute;
-
-  const homeScore =
-    item.score?.home ??
-    item.home_score ??
-    event.home_score;
-
-  const awayScore =
-    item.score?.away ??
-    item.away_score ??
-    event.away_score;
-
-  const score =
-    homeScore != null && awayScore != null
-      ? `${homeScore} : ${awayScore}`
-      : "— : —";
-
-  return `
+  const header = `
     <h2>${esc(home)} — ${esc(away)}</h2>
 
     <div class="muted">
-      ${esc(league)} ·
-      ${minute == null ? "—" : esc(minute) + "′"} ·
-      ${esc(event.status ?? item.status)}
+      ${esc(event.league_name)} ·
+      ${esc(minute)}′ ·
+      ${esc(event.period ?? event.status)}
     </div>
 
-    <div class="score">${esc(score)}</div>
+    <div class="score">
+      ${esc(homeScore)} : ${esc(awayScore)}
+    </div>
 
-    <p>Matç ID: ${esc(event.id)}</p>
+    <div class="muted">
+      Matç ID: ${esc(event.id)}
+    </div>
+
+    <p class="muted">
+      Live update: ${esc(event.last_updated)}
+    </p>
   `;
-}
 
-function matchCard(item, prediction, error) {
-
-  if (error) {
-
+  if (!prediction) {
     return `
       <article class="card">
-
-        ${matchHeader(item, null)}
-
-        <p class="false">
-          Prediction xətası: ${esc(error)}
+        ${header}
+        <p class="unknown">
+          Prediction: ${esc(error || "Məlumat yoxdur")}
         </p>
-
-        ${rawDetails("BSD Live Event JSON", item)}
-
       </article>
     `;
   }
 
-  const markets = prediction?.markets || {};
-  const recommendations = prediction?.recommendations || {};
-  const model = prediction?.model || {};
+  const m = prediction.markets || {};
+  const r = prediction.recommendations || {};
+  const model = prediction.model || {};
 
-  const updated = prediction?.updated_at;
-  const kickoff = prediction?.event?.event_date;
+  const ou = m.over_under;
+  const btts = m.btts;
+  const result = m.match_result;
+  const ah = m.asian_handicap;
+  const corners = m.corners;
+  const dnb = m.draw_no_bet;
+  const xg = m.expected_goals;
+
+  const overUnder = ou
+    ? pair("1.5", ou.prob_over_15, r.over_15)
+      + pair("2.5", ou.prob_over_25, r.over_25)
+      + pair("3.5", ou.prob_over_35, r.over_35)
+    : unavailable();
+
+  const bothTeams = btts
+    ? probability("BTTS YES", btts.prob_yes)
+      + probability("BTTS NO (hesablanan)",
+        complement(btts.prob_yes))
+      + signal(r.btts)
+    : unavailable();
+
+  const matchResult = result
+    ? probability(home, result.prob_home)
+      + probability("Heç-heçə", result.prob_draw)
+      + probability(away, result.prob_away)
+      + `<p>BSD predicted: ${esc(result.predicted)}</p>`
+      + `<p>Winner: ${signal(r.winner)}</p>`
+      + `<p>Favorite: ${signal(r.bet_favorite)}</p>`
+    : unavailable();
+
+  const asianHandicap = ah
+    ? rawJSON("BSD Asian Handicap məlumatı", ah)
+    : unavailable();
+
+  const cornerData = corners
+    ? pair("8.5", corners.prob_over_85, undefined)
+      + pair("9.5", corners.prob_over_95, undefined)
+      + pair("10.5", corners.prob_over_105, undefined)
+    : unavailable();
+
+  const drawNoBet = dnb
+    ? probability(home, dnb.prob_home)
+      + probability(away, dnb.prob_away)
+    : unavailable();
+
+  const expectedGoals = xg
+    ? `<p>${esc(home)}: ${esc(xg.home)}</p>
+       <p>${esc(away)}: ${esc(xg.away)}</p>`
+    : unavailable();
+
+  const confidence =
+    valid(model.confidence) &&
+    model.confidence >= 0 &&
+    model.confidence <= 1
+      ? pct(model.confidence * 100)
+      : "—";
+
+  const liveTime = Date.parse(event.event_date);
+  const predictionTime = Date.parse(prediction.updated_at);
 
   const preMatch =
-    updated &&
-    kickoff &&
-    Date.parse(updated) < Date.parse(kickoff);
+    Number.isFinite(liveTime) &&
+    Number.isFinite(predictionTime) &&
+    predictionTime < liveTime;
 
   return `
     <article class="card">
 
-      ${matchHeader(item, prediction)}
+      ${header}
 
       <p class="muted">
-        Prediction vaxtı: ${esc(updated)}
+        Prediction vaxtı: ${esc(prediction.updated_at)}
       </p>
 
-      <p class="muted">
-        Matçın başlanması: ${esc(kickoff)}
+      <p class="unknown">
+        ${preMatch
+          ? "PRE-MATCH PREDICTION — oyun başlamazdan əvvəl yenilənib."
+          : "Prediction — canlı model olması təsdiqlənməyib."}
       </p>
 
-      ${preMatch
-        ? `<p class="unknown">
-             PRE-MATCH PREDICTION —
-             Proqnoz matçdan əvvəl yenilənib.
-           </p>`
-        : `<p class="muted">
-             Prediction məlumatının canlı model
-             olması təsdiqlənməyib.
-           </p>`
-      }
+      <p>
+        Model: ${esc(model.version)} ·
+        Ümumi confidence: ${confidence}
+      </p>
 
-      ${overUnder(markets, recommendations)}
+      <div class="market-grid">
 
-      ${bttsMarket(markets, recommendations)}
+        ${market("OVER / UNDER", overUnder)}
 
-      ${asianMarket(markets)}
+        ${market("BTTS", bothTeams)}
 
-      ${resultMarket(markets, recommendations)}
+        ${market("1X2 — MATCH RESULT", matchResult)}
 
-      ${drawNoBet(markets)}
+        ${market("ASIAN HANDICAP", asianHandicap)}
 
-      ${expectedGoals(markets)}
+        ${market("CORNERS", cornerData)}
 
-      ${cornersMarket(markets)}
+        ${market("DRAW NO BET", drawNoBet)}
 
-      <div class="market">
+        ${market("EXPECTED GOALS", expectedGoals)}
 
-        <h3>BSD MODEL CONFIDENCE</h3>
-
-        <div class="cell">
-
-          <strong>
-            ${confidence(model.confidence)}
-          </strong>
-
-          <p class="muted">
-            Model: ${esc(model.version)}
-          </p>
-
-        </div>
-
-        <p class="muted">
-          Ümumi model confidence göstəricisidir.
-          Hər bazarın ayrıca confidence faizi deyil.
-        </p>
+        ${market("PREDICTED SCORE",
+          `<div class="score">
+            ${esc(m.score?.most_likely)}
+          </div>`
+        )}
 
       </div>
 
-      ${rawDetails(
-        "BSD Recommendations — Raw JSON",
-        recommendations
-      )}
-
-      ${rawDetails(
-        "BSD Prediction — Tam JSON",
-        prediction
-      )}
-
-      ${rawDetails(
-        "BSD Live Event — Tam JSON",
-        item
-      )}
+      ${rawJSON("BSD Prediction — Raw JSON", prediction)}
 
     </article>
   `;
@@ -948,9 +544,7 @@ function matchCard(item, prediction, error) {
 
 async function refresh() {
 
-  if (busy || !active) {
-    return;
-  }
+  if (!active || busy) return;
 
   busy = true;
 
@@ -958,175 +552,124 @@ async function refresh() {
 
   try {
 
-    el("status").textContent =
-      "BSD məlumatları yüklənir...";
+    el("status").textContent = "BSD məlumatları yüklənir...";
 
-    const liveData = await request(LIVE_API);
+    const live = await getJSON(LIVE_API);
 
-    if (!active || currentGeneration !== generation) {
-      return;
+    if (!active || currentGeneration !== generation) return;
+
+    const events = Array.isArray(live.events)
+      ? live.events
+      : Array.isArray(live.results)
+        ? live.results
+        : null;
+
+    if (!events) {
+      throw new Error("Canlı matç siyahısı tapılmadı.");
     }
 
-    el("raw").textContent =
-      JSON.stringify(liveData, null, 2);
+    el("raw").textContent = JSON.stringify(live, null, 2);
 
-    const allRows = getRows(liveData);
+    el("liveCount").textContent = events.length;
 
-    const seen = new Set();
-
-    const matches = allRows.filter(item => {
-
-      const id = item.event?.id ?? item.id;
-
-      if (id == null || seen.has(String(id))) {
-        return false;
-      }
-
-      seen.add(String(id));
-
-      return true;
-    });
-
-    el("total").textContent = matches.length;
-
-    if (matches.length === 0) {
-
-      el("loaded").textContent = "0";
-      el("calls").textContent = "0";
-
-      el("matches").innerHTML = `
-        <div class="card muted">
-          BSD hazırda canlı matç qaytarmır.
-        </div>
-      `;
-
-      el("status").textContent =
-        "BSD bağlantısı aktivdir. Matç sayı: 0.";
-
+    if (events.length === 0) {
+      el("matches").innerHTML = "";
+      el("predictionCount").textContent = "0";
+      el("trueCount").textContent = "0";
+      el("status").textContent = "BSD API aktivdir. Canlı matç yoxdur.";
       return;
     }
-
-    let loaded = 0;
-    let calls = 0;
 
     const results = [];
 
-    // Eyni anda maksimum 4 prediction sorğusu.
-    const batchSize = 4;
+    // API-yə həddindən artıq paralel sorğu göndərməmək üçün
+    // matçlar 4-lük qruplarla yüklənir.
 
-    for (
-      let i = 0;
-      i < matches.length;
-      i += batchSize
-    ) {
+    for (let i = 0; i < events.length; i += 4) {
 
-      if (!active || currentGeneration !== generation) {
-        return;
-      }
+      if (!active || currentGeneration !== generation) return;
 
-      const batch = matches.slice(i, i + batchSize);
+      const batch = events.slice(i, i + 4);
 
-      const batchResults = await Promise.all(
-
-        batch.map(async item => {
-
-          const id = item.event?.id ?? item.id;
+      const loaded = await Promise.all(
+        batch.map(async event => {
 
           try {
 
-            const prediction = await request(
-              MARKET_API + "?id=" +
-              encodeURIComponent(id)
+            const prediction = await getJSON(
+              MARKET_API(event.id)
             );
 
-            if (!prediction?.markets) {
-              throw new Error(
-                "Prediction markets sahəsi mövcud deyil."
-              );
+            if (!prediction.markets) {
+              throw new Error("Prediction markets sahəsi yoxdur.");
             }
 
-            return {
-              item,
-              prediction,
-              error: null
-            };
+            return { event, prediction };
 
           } catch (error) {
 
             return {
-              item,
+              event,
               prediction: null,
               error: error.message
             };
+
           }
         })
       );
 
-      if (!active || currentGeneration !== generation) {
-        return;
-      }
-
-      results.push(...batchResults);
-
-      el("status").textContent =
-        "Prediction yüklənir: " +
-        results.length + "/" + matches.length;
+      results.push(...loaded);
     }
 
-    if (!active || currentGeneration !== generation) {
-      return;
+    if (!active || currentGeneration !== generation) return;
+
+    let predictionCount = 0;
+    let trueCount = 0;
+
+    const recommendationKeys = [
+      "bet_favorite",
+      "over_15",
+      "over_25",
+      "over_35",
+      "btts",
+      "winner"
+    ];
+
+    for (const item of results) {
+
+      if (!item.prediction) continue;
+
+      predictionCount++;
+
+      const recommendations =
+        item.prediction.recommendations || {};
+
+      trueCount += recommendationKeys.filter(
+        key => recommendations[key] === true
+      ).length;
     }
 
-    const html = results.map(result => {
+    el("matches").innerHTML = results.map(
+      item => renderMatch(
+        item.event,
+        item.prediction,
+        item.error
+      )
+    ).join("");
 
-      if (result.prediction) {
-
-        loaded++;
-
-        const rec =
-          result.prediction.recommendations || {};
-
-        const keys = [
-          "over_15",
-          "over_25",
-          "over_35",
-          "btts",
-          "bet_favorite",
-          "winner"
-        ];
-
-        calls += keys.filter(
-          key => rec[key] === true
-        ).length;
-      }
-
-      return matchCard(
-        result.item,
-        result.prediction,
-        result.error
-      );
-
-    }).join("");
-
-    el("matches").innerHTML = html;
-
-    el("loaded").textContent = loaded;
-
-    el("calls").textContent = calls;
+    el("predictionCount").textContent = predictionCount;
+    el("trueCount").textContent = trueCount;
 
     el("status").textContent =
-      "BSD bağlantısı aktivdir. " +
-      "Matç: " + matches.length +
-      " | Prediction: " + loaded +
-      " | Xəta: " + (matches.length - loaded) +
-      " | BSD TRUE: " + calls +
-      " | Yenilənmə: " +
-      new Date().toLocaleTimeString();
+      "BSD API aktivdir · " +
+      events.length + " canlı matç · " +
+      predictionCount + " prediction · " +
+      (events.length - predictionCount) + " prediction xətası · " +
+      new Date().toLocaleTimeString("az-AZ");
 
   } catch (error) {
 
     if (active && currentGeneration === generation) {
-
       el("status").textContent =
         "BSD API xətası: " + error.message +
         " — əvvəlki kartlar köhnə ola bilər.";
@@ -1135,6 +678,7 @@ async function refresh() {
   } finally {
 
     busy = false;
+
   }
 }
 
@@ -1148,6 +692,7 @@ el("start").onclick = () => {
   refresh();
 
   timer = setInterval(refresh, 30000);
+
 };
 
 el("stop").onclick = () => {
@@ -1157,11 +702,10 @@ el("stop").onclick = () => {
 
   clearInterval(timer);
 
-  el("status").textContent =
-    "Avtomatik yenilənmə dayandırıldı.";
+  el("status").textContent = "Yenilənmə dayandırıldı.";
+
 };
 
 </script>
-
 </body>
 </html>
